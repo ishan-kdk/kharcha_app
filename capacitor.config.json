@@ -1,0 +1,7 @@
+{
+ "appId": "com.kharcha.tracker",
+ "appName": "Kharcha",
+ "webDir": "www",
+ "server": { "androidScheme": "https" },
+ "backgroundColor": "#f6f8f5"
+}

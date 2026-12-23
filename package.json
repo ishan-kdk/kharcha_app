@@ -1,0 +1,28 @@
+{
+  "name": "kharcha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kharcha offline-first expense tracker for iOS, Android and web",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "android:setup": "npx cap add android",
+    "ios:setup": "npx cap add ios",
+    "sync": "npm run native:prepare && npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios",
+    "native:prepare": "esbuild native/bridge.mjs --bundle --format=iife --outfile=www/native-bridge.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/app": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.25.0"
+  }
+}
