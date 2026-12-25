@@ -1,0 +1,50 @@
+/* Kharcha local ledger. All amounts are integer minor units (paisa/cents). */
+(function(root,factory){const m=factory();if(typeof module==='object'&&module.exports)module.exports=m;else root.KharchaModel=m})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const currencies=['NPR','GBP','USD','INR','EUR'];
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const monthKey=(d=new Date())=>dateKey(d).slice(0,7);
+const monthMove=(m,n)=>{let [y,k]=m.split('-').map(Number);return monthKey(new Date(y,k-1+n,1))};
+const addDue=(date,freq)=>{let [y,m,d]=date.split('-').map(Number);let a=new Date(y,m-1,d);if(freq==='Weekly')a.setDate(a.getDate()+7);else if(freq==='Fortnightly')a.setDate(a.getDate()+14);else{let shift=freq==='Yearly'?12:freq==='Quarterly'?3:1;a=new Date(y,m-1+shift,1);a.setDate(Math.min(d,new Date(a.getFullYear(),a.getMonth()+1,0).getDate()));}return dateKey(a)};
+const cents=(value,{zero=false,negative=false}={})=>{const s=String(value).trim();if(!/^-?\d+(\.\d{1,2})?$/.test(s))throw Error('Enter a valid amount with up to two decimal places.');const [whole,frac='']=s.replace('-','').split('.');let n=(Number(whole)*100+Number(frac.padEnd(2,'0')))*(s.startsWith('-')?-1:1);if(!Number.isSafeInteger(n)||Math.abs(n)>1e13||(!negative&&n<0)||(!zero&&n===0))throw Error('Enter a valid '+(zero?'':'positive ')+'amount.');return n};
+const unit=n=>(n/100).toFixed(2);
+const format=(n,cur='NPR',hidden=false)=>{if(hidden)return '••••••';if(cur==='NPR')return (n<0?'− ':'')+'Rs. '+new Intl.NumberFormat('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2}).format(Math.abs(n)/100);return new Intl.NumberFormat(cur==='INR'?'en-IN':'en-GB',{style:'currency',currency:cur,minimumFractionDigits:0,maximumFractionDigits:2}).format(n/100)};
+const cats=[
+['food','Food & dining','expense','utensils','#75A984'],['groceries','Groceries','expense','cart','#94B66D'],['transport','Transport','expense','car','#9BB5DB'],['shopping','Shopping','expense','bag','#C3A0D7'],['housing','Housing','expense','home','#E8BE76'],['bills','Bills & utilities','expense','zap','#E5AA57'],['entertainment','Entertainment','expense','film','#A9A1D3'],['health','Health','expense','heart','#EC9C96'],['education','Education','expense','book','#A6C2D7'],['travel','Travel','expense','plane','#83B6B2'],['other','Other','expense','tag','#AAC0BC'],['salary','Salary','income','wallet','#75A984'],['freelance','Freelance','income','briefcase','#8FCAA9'],['gifts','Gifts','income','gift','#C1ADD8']].map(([id,name,type,icon,color])=>({id,name,type,icon,color}));
+const empty=(name='Rabin',currency='NPR',account='Cash wallet',opening=0)=>({version:1,profile:{name,currency,dark:false,hide:false,reminders:true,appearance:'auto',onboarded:true},accounts:[{id:uid(),name:account,type:'Cash',opening}],categories:JSON.parse(JSON.stringify(cats)),transactions:[],budgets:[],goals:[],bills:[]});
+function demo(now=new Date()){
+ const s=empty();s.profile.onboarded=false;s.accounts=[{id:'bank',name:'Bank account',type:'Bank account',opening:0},{id:'cash',name:'Cash wallet',type:'Cash',opening:0},{id:'esewa',name:'eSewa wallet',type:'Digital wallet',opening:0}];
+ const m=monthKey(now),rows=[[20,'Coffee',450,'food','cash'],[20,'Mobile accessories',2800,'shopping','bank'],[19,'Supermarket',2600,'groceries','bank'],[18,'Dinner out',2400,'food','bank'],[17,'Fuel',1450,'transport','cash'],[16,'Health checkup',2100,'health','bank'],[15,'Movie night',1650,'entertainment','esewa'],[14,'Freelance project',15000,'freelance','bank','income'],[14,'Grocery store',3250,'groceries','bank'],[13,'Food delivery',2150,'food','esewa'],[12,'Online course',3200,'education','bank'],[11,'Petrol',2350,'transport','cash'],[10,'Clothing',5500,'shopping','bank'],[9,'Cafe & snacks',1250,'food','cash'],[8,'Supermarket',4800,'groceries','bank'],[7,'Electricity bill',2850,'bills','bank'],[6,'Taxi ride',650,'transport','cash'],[5,'Lunch with friends',1800,'food','cash'],[4,'Weekly groceries',3400,'groceries','bank'],[3,'Monthly salary',78000,'salary','bank','income'],[2,'House rent',22000,'housing','bank']];
+ s.transactions=rows.map(([day,name,amt,category,account,type='expense'])=>({id:uid(),date:m+'-'+String(day).padStart(2,'0'),name,amount:amt*100,category,account,type,notes:''}));
+ [[3,83000,64000],[2,88500,68200],[1,93000,69400]].forEach(([ago,a,b])=>{const mo=monthMove(m,-ago);s.transactions.push({id:uid(),date:mo+'-03',name:'Previous month income',amount:a*100,category:'salary',account:'bank',type:'income',notes:'Demo record'},{id:uid(),date:mo+'-15',name:'Previous month spending',amount:b*100,category:'other',account:'bank',type:'expense',notes:'Demo record'})});
+ [241882,16152,1632].forEach((n,i)=>s.accounts[i].opening=n*100-balance(s,s.accounts[i].id));
+ s.budgets=[['food',12000],['groceries',15000],['transport',8000],['shopping',10000]].map(([category,amount])=>({id:uid(),category,amount:amount*100,month:m}));
+ s.goals=[['Emergency fund',100000,64500,'shield',6],['Family holiday',75000,28000,'plane',8],['New laptop',90000,18000,'laptop',5]].map(([name,target,saved,icon,months])=>({id:uid(),name,target:target*100,saved:saved*100,icon,date:monthMove(m,months)+'-01'}));
+ s.bills=[['Internet subscription',1500,23],['Mobile plan',799,25],['Netflix',999,28]].map(([name,amount,day])=>({id:uid(),name,amount:amount*100,date:m+'-'+day,frequency:'Monthly',account:'bank',category:'bills'}));return s
+}
+function balance(s,id){const a=s.accounts.find(a=>a.id===id);if(!a)return 0;return s.transactions.reduce((v,t)=>v+(t.account===id?(t.type==='income'?t.amount:-t.amount):0)+(t.type==='transfer'&&t.to===id?t.amount:0),a.opening)}
+function totalBalance(s){return s.accounts.reduce((v,a)=>v+balance(s,a.id),0)}
+function totals(s,m){return s.transactions.filter(t=>t.date.startsWith(m)).reduce((a,t)=>{if(t.type==='income')a.income+=t.amount;if(t.type==='expense')a.expense+=t.amount;return a},{income:0,expense:0})}
+function spend(s,category,month){return s.transactions.filter(t=>t.type==='expense'&&t.category===category&&t.date.startsWith(month)).reduce((a,t)=>a+t.amount,0)}
+function breakdown(s,month){return s.categories.filter(c=>c.type==='expense').map(c=>({...c,amount:spend(s,c.id,month)})).sort((a,b)=>b.amount-a.amount)}
+function match(s,{month='',type='',category='',account='',search=''}={}){const q=search.toLowerCase().trim();return s.transactions.filter(t=>(!month||t.date.startsWith(month))&&(!type||t.type===type)&&(!category||t.category===category)&&(!account||t.account===account||t.to===account)&&(!q||[t.name,t.notes,s.categories.find(c=>c.id===t.category)?.name,s.accounts.find(a=>a.id===t.account)?.name,s.accounts.find(a=>a.id===t.to)?.name].some(x=>String(x||'').toLowerCase().includes(q)))).sort((a,b)=>b.date.localeCompare(a.date))}
+function pay(s,id,date){const b=s.bills.find(b=>b.id===id);if(!b)throw Error('Bill not found');s.transactions.push({id:uid(),name:b.name,type:'expense',account:b.account,category:b.category,date,amount:b.amount,notes:'Recurring payment'});b.lastPaid=date;b.date=addDue(b.date,b.frequency);return s}
+function fieldId(s,key,id){return s[key].some(x=>x.id===id)}
+function validDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&dateKey(new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)))===d}
+function validate(s){
+ if(!s||s.version!==1||!s.profile||!currencies.includes(s.profile.currency)||typeof s.profile.name!=='string'||!s.profile.name.trim())throw Error('This is not a valid Kharcha backup.');
+ const ks=['accounts','categories','transactions','budgets','goals','bills'];for(const k of ks){if(!Array.isArray(s[k])||s[k].length>30000||s[k].some(x=>!x||typeof x.id!=='string'||!x.id)||new Set(s[k].map(x=>x.id)).size!==s[k].length)throw Error('Invalid '+k+' in backup.')}
+ const amt=(n,min=0)=>Number.isSafeInteger(n)&&n>=min&&Math.abs(n)<=1e13;
+ const named=x=>typeof x.name==='string'&&x.name.trim().length>0&&x.name.length<=200;
+ if(!s.accounts.length||s.accounts.some(x=>!named(x)||!amt(x.opening,-1e13)||!['Bank account','Cash','Digital wallet','Other'].includes(x.type)))throw Error('Invalid accounts.');
+ if(s.categories.some(x=>!named(x)||!['income','expense'].includes(x.type)||!/^#[0-9a-f]{6}$/i.test(x.color)))throw Error('Invalid categories.');
+ if(s.transactions.some(t=>!named(t)||!amt(t.amount,1)||!validDate(t.date)||!fieldId(s,'accounts',t.account)||!['income','expense','transfer'].includes(t.type)||(t.type==='transfer'?(!fieldId(s,'accounts',t.to)||t.account===t.to):!s.categories.some(c=>c.id===t.category&&c.type===t.type))))throw Error('Invalid transactions.');
+ if(s.budgets.some(b=>!amt(b.amount,1)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(b.month)||!s.categories.some(c=>c.id===b.category&&c.type==='expense'))||new Set(s.budgets.map(b=>b.month+'|'+b.category)).size!==s.budgets.length)throw Error('Invalid budgets.');
+ if(s.goals.some(g=>!named(g)||!amt(g.target,1)||!amt(g.saved)||!validDate(g.date)))throw Error('Invalid goals.');
+ if(s.bills.some(b=>!named(b)||!amt(b.amount,1)||!validDate(b.date)||!['Weekly','Fortnightly','Monthly','Quarterly','Yearly'].includes(b.frequency)||!fieldId(s,'accounts',b.account)||!s.categories.some(c=>c.id===b.category&&c.type==='expense')))throw Error('Invalid recurring bills.');
+ return s;
+}
+function csv(s,rows=s.transactions){let quote=x=>'"'+String(x??'').replace(/^[\t\r\n=+\-@]/,"'$&").replace(/"/g,'""')+'"';let name=(arr,id)=>arr.find(x=>x.id===id)?.name||'';return [['Date','Name','Type','Category','Account','To account','Amount','Currency','Notes'],...rows.map(t=>[t.date,t.name,t.type,name(s.categories,t.category),name(s.accounts,t.account),name(s.accounts,t.to),unit(t.amount),s.profile.currency,t.notes])].map(r=>r.map(quote).join(',')).join('\r\n')}
+return {currencies,uid,dateKey,monthKey,monthMove,addDue,cents,unit,format,empty,demo,balance,totalBalance,totals,spend,breakdown,match,pay,validate,csv,validDate}
+});

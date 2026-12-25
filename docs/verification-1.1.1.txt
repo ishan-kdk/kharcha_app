@@ -1,0 +1,57 @@
+Kharcha 1.1.1 (build 4) — Appearance update, 24 December 2026
+Flutter 3.32.8 / Dart 3.8.1
+PASS: All 14 automated tests (incl. two added appearance tests).
+PASS: Glassify defaults enabled; restarts preserve preference; switching back persists.
+PASS: Android Material mode uses Material navigation; dashboard and transaction history stay accessible.
+PASS: Layout change independent of dark mode; financial ledger remains byte-equivalent after switching.
+PASS: Static analysis: no errors or warnings; informational lints remain.
+PASS: Visual widget rendering, 390x844, in both modes.
+No physical device acceptance testing performed.
+
+Regression test output:
+00:00 +0: loading test/upgrade_test.dart
+00:00 +0: test/upgrade_test.dart: Demo has real calculated data and valid independent relationships
+00:00 +1: test/upgrade_test.dart: Three-way sync merges independent edits and tombstones
+00:00 +2: test/upgrade_test.dart: Three-way sync detects same-ID edit conflict and delete-edit conflict
+00:00 +3: test/upgrade_test.dart: Receipt backward compatibility and validation
+00:00 +4: test/upgrade_test.dart: Bill end date stops recurrence and reversal restores due date
+00:00 +5: test/upgrade_test.dart: Historical balance excludes subsequent transactions
+00:01 +6: test/ledger_test.dart: Financial engine invariants and serialization
+PASS: exact decimal parsing
+PASS: negative minor unit
+PASS: reject fractional minor unit
+PASS: NPR digit grouping
+PASS: signed formatting
+PASS: opening balances are not income
+PASS: expense and incoming transfer
+PASS: income and outgoing transfer
+PASS: transfers excluded from income and expenses
+PASS: cross-currency transfer rejected
+PASS: same-account transfer rejected
+PASS: category budget usage
+PASS: overlapping budget rejected
+PASS: edits recalculate balance and budget
+PASS: deletion reverses exact effect
+PASS: referenced account cannot be deleted
+PASS: goal allocation does not affect accounts
+PASS: withdrawal cannot exceed savings
+PASS: due bill is not automatically paid
+PASS: bill payment creates one expense and advances schedule
+PASS: stale payment retry blocked
+PASS: month-end anchor restored
+PASS: leap year
+PASS: calendar month filtering
+PASS: JSON round trip
+PASS: unsupported backup rejected
+PASS: CSV header
+PASS: CSV contains real transaction and currency
+All ledger smoke tests passed.
+00:05 +7: test/database_test.dart: SQLite repository preserves isolated workspaces and atomic validation
+00:07 +8: test/widget_test.dart: Kharcha opens guest setup and saves the first workspace
+00:08 +9: test/widget_test.dart: Kharcha opens guest setup and saves the first workspace
+00:10 +10: test/widget_test.dart: Kharcha opens guest setup and saves the first workspace
+00:11 +11: test/widget_test.dart: Demo mobile dashboard, detail and financial privacy
+00:13 +12: test/widget_test.dart: Small mobile transaction creation and detail workflow
+00:16 +13: test/widget_test.dart: Appearance switch restyles the entire app without touching the ledger
+00:21 +14: All tests passed!
+RESULT=0

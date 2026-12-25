@@ -1,0 +1,8 @@
+.dart_tool/
+.packages
+build/
+.env
+android/local.properties
+ios/Flutter/Generated.xcconfig
+*.jks
+*.keystore

@@ -1,0 +1,31 @@
+PASS: exact decimal parsing
+PASS: negative minor unit
+PASS: reject fractional minor unit
+PASS: NPR digit grouping
+PASS: signed formatting
+PASS: opening balances are not income
+PASS: expense and incoming transfer
+PASS: income and outgoing transfer
+PASS: transfers excluded from income and expenses
+PASS: cross-currency transfer rejected
+PASS: same-account transfer rejected
+PASS: category budget usage
+PASS: overlapping budget rejected
+PASS: edits recalculate balance and budget
+PASS: deletion reverses exact effect
+PASS: referenced account cannot be deleted
+PASS: goal allocation does not affect accounts
+PASS: withdrawal cannot exceed savings
+PASS: due bill is not automatically paid
+PASS: bill payment creates one expense and advances schedule
+PASS: stale payment retry blocked
+PASS: month-end anchor restored
+PASS: leap year
+PASS: calendar month filtering
+PASS: JSON round trip
+PASS: unsupported backup rejected
+PASS: CSV header
+PASS: CSV contains real transaction and currency
+All ledger smoke tests passed.
+Analyzing ledger.dart, ledger_smoke.dart...
+No issues found!

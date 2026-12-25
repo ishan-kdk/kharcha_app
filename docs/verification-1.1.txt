@@ -1,0 +1,70 @@
+KHARCHA 1.1.0 / Android version code 3
+Verification date: 24 December 2026
+Flutter 3.32.8; Dart 3.8.1; JDK 21; Android SDK 35; Gradle 8.12.
+
+PASS — Flutter dependency resolution (includes Material and Cupertino icons).
+PASS — Flutter static analysis: zero errors, zero warnings, 73 informational lints.
+PASS — 12 Flutter tests, including financial model invariants, serialization,
+       ledger merge/conflicts, receipt compatibility, bill recurrence/reversal,
+       native SQLite isolation/atomicity, browser storage, guest onboarding,
+       privacy/overview and compact mobile transaction entry/details.
+PASS — Widget rendering and layout checks at 390×844 and 360×780.
+PASS — Flutter web compilation with both icon families.
+PASS — Android assembleDebug, Flutter APK build on final source.
+PASS — Android package metadata, v1 and v2 signature verification,
+       ZIP integrity, Flutter assets, SQLite libraries for supported ARM and x64.
+Package: com.kharcha.app
+Version: 1.1.0 (code 3)
+Manifest min SDK: 21; target SDK: 35.
+Signing: Android Debug (development/testing only).
+No device/emulator installation, live Supabase integration, macOS/iOS build,
+or production release/security certification was performed.
+
+Final APK SHA-256:
+e54d03501611df086d3a07facfb71c94521a01d833d902add7acfee896fe514d
+
+Full test log:
+00:00 +0: loading test/upgrade_test.dart
+00:00 +0: test/upgrade_test.dart: Demo has real calculated data and valid independent relationships
+00:00 +1: test/upgrade_test.dart: Three-way sync merges independent edits and tombstones
+00:00 +2: test/upgrade_test.dart: Three-way sync detects same-ID edit conflict and delete-edit conflict
+00:00 +3: test/upgrade_test.dart: Receipt backward compatibility and validation
+00:00 +4: test/upgrade_test.dart: Bill end date stops recurrence and reversal restores due date
+00:00 +5: test/upgrade_test.dart: Historical balance excludes subsequent transactions
+00:00 +6: test/ledger_test.dart: Financial engine invariants and serialization
+PASS: exact decimal parsing
+PASS: negative minor unit
+PASS: reject fractional minor unit
+PASS: NPR digit grouping
+PASS: signed formatting
+PASS: opening balances are not income
+PASS: expense and incoming transfer
+PASS: income and outgoing transfer
+PASS: transfers excluded from income and expenses
+PASS: cross-currency transfer rejected
+PASS: same-account transfer rejected
+PASS: category budget usage
+PASS: overlapping budget rejected
+PASS: edits recalculate balance and budget
+PASS: deletion reverses exact effect
+PASS: referenced account cannot be deleted
+PASS: goal allocation does not affect accounts
+PASS: withdrawal cannot exceed savings
+PASS: due bill is not automatically paid
+PASS: bill payment creates one expense and advances schedule
+PASS: stale payment retry blocked
+PASS: month-end anchor restored
+PASS: leap year
+PASS: calendar month filtering
+PASS: JSON round trip
+PASS: unsupported backup rejected
+PASS: CSV header
+PASS: CSV contains real transaction and currency
+All ledger smoke tests passed.
+00:00 +7: test/database_test.dart: SQLite repository preserves isolated workspaces and atomic validation
+00:01 +8: test/widget_test.dart: Kharcha opens guest setup and saves the first workspace
+00:01 +9: test/widget_test.dart: Kharcha opens guest setup and saves the first workspace
+00:02 +10: test/widget_test.dart: Demo mobile dashboard, detail and financial privacy
+00:03 +11: test/widget_test.dart: Small mobile transaction creation and detail workflow
+00:04 +12: All tests passed!
+RESULT=0

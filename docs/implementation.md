@@ -1,0 +1,7 @@
+# Implementation specification
+Reference: supplied 122-page Glacier Glass prototype, master development prompt and KHARCHA Flutter developer skill.
+Pages 1–10 define the overview, activity, accounts, budgets, goals, bills, insights, categories, settings and more. Pages 11–34 define bottom sheets, setup, notifications, export and deletion; 35–37 dark/private/empty states; 38–86 filter and reporting states; 87–122 mutation confirmation states.
+Navigation: Home / Activity / Quick Add (sheet) / Insights / More; More opens tools. Header shortcuts open notifications and settings.
+Reusable tokens: mint, ice blue, lavender, deep teal, emerald; translucent cards with rounded corners and subtle borders. Dark mode swaps to opaque dark blue/teal glass.
+Implementation order: platform shell, setup, domain/SQLite persistence, daily transactions, management tools, report/settings and backend integration, verification. All production workspaces start empty with default categories. No sample financial figures are used.
+Financial policy: integer minor units; NPR default, currency-specific totals, no implicit conversion. Transfers only within the same currency. Overdrafts allowed for tracking real balances. Opening balances are not income. Reports use the chosen calendar transaction date. Goal contributions are allocations, not transactions. Bills advance only after explicit payment. Accounts/categories referenced by records cannot be deleted. Monthly budgets use exact category/currency/period matching. Backup restore is atomic after validation and confirmation.
